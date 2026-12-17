@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigos Kawaii - App en Pareja 💕</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente amigable y redondeada -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #fef3c7 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 4px solid #ffffff;
+            box-shadow: 0 20px 40px -10px rgba(244, 114, 182, 0.25), 0 10px 20px -5px rgba(129, 140, 248, 0.15);
+        }
+
+        /* Transiciones suaves para el SVG */
+        .char, .arm, .blush, .mouth, .eyes-group, .head, .effects-group {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, fill 0.4s ease;
+            transform-box: fill-box;
+        }
+
+        #char1 { transform-origin: 50% 100%; }
+        #char2 { transform-origin: 50% 100%; }
+        #c1-head, #c2-head { transform-origin: 50% 80%; }
+        #c1-arm-right { transform-origin: 10% 15%; }
+        #c1-arm-left { transform-origin: 90% 15%; }
+        #c2-arm-left { transform-origin: 90% 15%; }
+        #c2-arm-right { transform-origin: 10% 15%; }
+
+        /* --- ESTADOS EN PAREJA --- */
+        .state-kiss #char1 { transform: translateX(48px); }
+        .state-kiss #char2 { transform: translateX(-48px); }
+        .state-kiss #c1-head { transform: rotate(8deg) translateY(2px); }
+        .state-kiss #c2-head { transform: rotate(-8deg) translateY(2px); }
+        .state-kiss .blush { opacity: 0.95 !important; fill: #fb7185 !important; transform: scale(1.25); }
+        .state-kiss #c1-arm-right { transform: rotate(-25deg); }
+        .state-kiss #c2-arm-left { transform: rotate(25deg); }
+        .state-kiss #kiss-heart { opacity: 1 !important; animation: floatUp 1.8s ease-in-out infinite; }
+
+        .state-hug #char1 { transform: translateX(52px); }
+        .state-hug #char2 { transform: translateX(-52px); }
+        .state-hug #c1-head { transform: rotate(10deg) translateY(3px); }
+        .state-hug #c2-head { transform: rotate(-10deg) translateY(3px); }
+        .state-hug #c1-arm-right { transform: rotate(-95deg) translateY(-10px); }
+        .state-hug #c2-arm-left { transform: rotate(95deg) translateY(-10px); }
+        .state-hug .blush { opacity: 0.75 !important; }
+        .state-hug #hug-hearts { opacity: 1 !important; animation: pulseSoft 1.2s ease-in-out infinite; }
+
+        .state-hold #char1 { transform: translateX(35px); }
+        .state-hold #char2 { transform: translateX(-35px); }
+        .state-hold #c1-arm-right { transform: rotate(-55deg); animation: swayHandLeft 1.5s ease-in-out infinite alternate; }
+        .state-hold #c2-arm-left { transform: rotate(55deg); animation: swayHandRight 1.5s ease-in-out infinite alternate; }
+        .state-hold .blush { opacity: 0.65 !important; }
+        .state-hold #hold-sparkle { opacity: 1 !important; animation: pulseSoft 1s ease-in-out infinite; }
+
+        .state-jump #char1 { animation: happyJump 0.9s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .state-jump #char2 { animation: happyJump 0.9s cubic-bezier(0.28, 0.84, 0.42, 1) infinite 0.1s; }
+        .state-jump #c1-arm-left { transform: rotate(120deg); }
+        .state-jump #c1-arm-right { transform: rotate(-120deg); }
+        .state-jump #c2-arm-left { transform: rotate(120deg); }
+        .state-jump #c2-arm-right { transform: rotate(-120deg); }
+        .state-jump #shadow1 { animation: shadowJump 0.9s ease-in-out infinite; }
+        .state-jump #shadow2 { animation: shadowJump 0.9s ease-in-out infinite 0.1s; }
+
+        /* --- ESTADOS INDIVIDUALES --- */
+        .c1-blush .blush-c1 { opacity: 1 !important; fill: #f43f5e !important; animation: blushGlow 1.2s ease-in-out infinite alternate; }
+        .c1-blush #c1-head { transform: rotate(-5deg) translateY(2px); }
+        .c1-blush #c1-arm-left { transform: rotate(45deg); }
+        .c1-blush #blush-lines-c1 { opacity: 1 !important; animation: pulseSoft 1s ease-in-out infinite; }
+
+        .c2-blush .blush-c2 { opacity: 1 !important; fill: #f43f5e !important; animation: blushGlow 1.2s ease-in-out infinite alternate; }
+        .c2-blush #c2-head { transform: rotate(5deg) translateY(2px); }
+        .c2-blush #c2-arm-right { transform: rotate(-45deg); }
+        .c2-blush #blush-lines-c2 { opacity: 1 !important; animation: pulseSoft 1s ease-in-out infinite; }
+
+        .c1-laugh #char1 { animation: bounceLaugh 0.45s ease-in-out infinite alternate; }
+        .c1-laugh #c1-arm-left { transform: rotate(65deg); }
+        .c1-laugh #c1-arm-right { transform: rotate(-65deg); }
+        .c1-laugh .blush-c1 { opacity: 0.8 !important; }
+
+        .c2-laugh #char2 { animation: bounceLaugh 0.45s ease-in-out infinite alternate; }
+        .c2-laugh #c2-arm-left { transform: rotate(65deg); }
+        .c2-laugh #c2-arm-right { transform: rotate(-65deg); }
+        .c2-laugh .blush-c2 { opacity: 0.8 !important; }
+
+        .c1-wave #c1-arm-left { animation: waveLeft 0.45s ease-in-out infinite alternate; }
+        .c2-wave #c2-arm-right { animation: waveRight 0.45s ease-in-out infinite alternate; }
+
+        .c1-love #heart-c1 { opacity: 1 !important; animation: floatUp 1.6s ease-in-out infinite; }
+        .c2-love #heart-c2 { opacity: 1 !important; animation: floatUp 1.6s ease-in-out infinite; }
+
+        /* Nubes y burbujas */
+        .cloud { animation: drift 18s ease-in-out infinite alternate; }
+        .cloud-slow { animation: drift 25s ease-in-out infinite alternate-reverse; }
+
+        .speech-bubble {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            box-shadow: 0 8px 20px rgba(244, 114, 182, 0.25);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5) translateY(10px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(8px) scale(0.7); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translateY(-32px) scale(1.15); opacity: 0; }
+        }
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+        @keyframes blushGlow {
+            0% { transform: scale(1.15); opacity: 0.85; }
+            100% { transform: scale(1.35); opacity: 1; }
+        }
+        @keyframes bounceLaugh {
+            0% { transform: translateY(0) scale(1.03, 0.97); }
+            100% { transform: translateY(-10px) scale(0.97, 1.03); }
+        }
+        @keyframes happyJump {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            15% { transform: translateY(0) scale(1.12, 0.88); }
+            35% { transform: translateY(-55px) scale(0.9, 1.12); }
+            55% { transform: translateY(-65px) scale(1, 1); }
+            80% { transform: translateY(0) scale(1.14, 0.86); }
+        }
+        @keyframes shadowJump {
+            0%, 100% { transform: scale(1); opacity: 0.15; }
+            15% { transform: scale(1.1); opacity: 0.2; }
+            45% { transform: scale(0.6); opacity: 0.08; }
+            80% { transform: scale(1.1); opacity: 0.2; }
+        }
+        @keyframes waveLeft {
+            0% { transform: rotate(115deg); }
+            100% { transform: rotate(150deg); }
+        }
+        @keyframes waveRight {
+            0% { transform: rotate(-115deg); }
+            100% { transform: rotate(-150deg); }
+        }
+        @keyframes swayHandLeft {
+            0% { transform: rotate(-55deg) translateY(0); }
+            100% { transform: rotate(-48deg) translateY(-6px); }
+        }
+        @keyframes swayHandRight {
+            0% { transform: rotate(55deg) translateY(0); }
+            100% { transform: rotate(48deg) translateY(-6px); }
+        }
+        @keyframes drift {
+            0% { transform: translateX(-12px); }
+            100% { transform: translateX(12px); }
+        }
+
+        .action-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .action-btn:hover { transform: translateY(-2px) scale(1.03); }
+        .action-btn:active { transform: translateY(1px) scale(0.96); }
+        .action-btn.active-btn {
+            box-shadow: 0 0 0 3px #f472b6, 0 8px 15px -3px rgba(244, 114, 182, 0.35);
+            transform: scale(1.04);
+        }
+
+        /* Toast de notificaciones */
+        #toast {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-5">
+
+    <!-- Notificación suave (Toast) -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-white/95 border-2 border-pink-300 text-pink-700 font-semibold px-5 py-2.5 rounded-full shadow-lg pointer-events-none opacity-0 -translate-y-4 flex items-center gap-2 text-sm sm:text-base">
+        <span id="toast-icon">💌</span>
+        <span id="toast-msg">Notificación</span>
+    </div>
+
+    <!-- ==================== PANTALLA 1: BIENVENIDA / SALA ==================== -->
+    <section id="welcome-screen" class="w-full max-w-md my-auto">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col gap-5">
+            <div class="text-center">
+                <div class="text-5xl mb-2">🐱💕🐻</div>
+                <h1 class="text-3xl font-bold text-pink-600">Amigos Kawaii</h1>
+                <p class="text-indigo-700/80 text-sm sm:text-base mt-1">
+                    Conéctate con tu pareja en tiempo real y jueguen juntos
+                </p>
+            </div>
+
+            <!-- Elegir personaje -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2 text-center">¿Quién quieres ser?</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="pick-cat" onclick="selectRole('cat')" class="role-card p-3 rounded-2xl border-3 border-pink-400 bg-orange-50 flex flex-col items-center gap-1 transition-all ring-4 ring-pink-300/60">
+                        <span class="text-4xl">🐱</span>
+                        <span class="font-bold text-orange-700">Gatito</span>
+                    </button>
+                    <button type="button" id="pick-bear" onclick="selectRole('bear')" class="role-card p-3 rounded-2xl border-2 border-slate-200 bg-white/70 flex flex-col items-center gap-1 transition-all hover:bg-purple-50">
+                        <span class="text-4xl">🐻</span>
+                        <span class="font-bold text-purple-700">Osito</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Apodo opcional -->
+            <div>
+                <label for="nickname-input" class="block text-sm font-semibold text-slate-700 mb-1">Tu apodo (opcional)</label>
+                <input id="nickname-input" type="text" maxlength="16" placeholder="Ej: Amor, Mi cielo, Sol..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none bg-white/90 text-slate-700 font-medium">
+            </div>
+
+            <!-- Crear nueva sala -->
+            <button id="create-room-btn" onclick="createRoom()" class="action-btn w-full bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md text-lg flex items-center justify-center gap-2">
+                <span>✨</span> Crear Nueva Sala
+            </button>
+
+            <div class="flex items-center gap-3 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                <div class="flex-1 h-px bg-pink-200"></div>
+                <span>O únete con código</span>
+                <div class="flex-1 h-px bg-pink-200"></div>
+            </div>
+
+            <!-- Unirse a sala existente -->
+            <div class="flex gap-2">
+                <input id="room-code-input" type="text" maxlength="6" placeholder="CÓDIGO" class="flex-1 uppercase text-center tracking-widest font-bold px-4 py-2.5 rounded-2xl border-2 border-indigo-200 focus:border-indigo-400 focus:outline-none bg-white/90 text-indigo-700">
+                <button id="join-room-btn" onclick="joinRoom()" class="action-btn bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-5 rounded-2xl shadow-md">
+                    Entrar
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PANTALLA 2: APP EN PAREJA ==================== -->
+    <main id="app-screen" class="hidden w-full max-w-3xl flex flex-col items-center gap-4">
+
+        <!-- Barra superior de sala -->
+        <header class="w-full glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">💕</span>
+                <span class="text-sm font-semibold text-slate-600">Sala:</span>
+                <span id="room-code-display" class="bg-pink-100 text-pink-700 font-bold tracking-widest px-3 py-1 rounded-xl text-sm border border-pink-200">-----</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="copyRoomLink()" class="action-btn bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
+                    <span>📋</span> Copiar Enlace / Código
+                </button>
+                <button onclick="leaveRoom()" class="action-btn bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full">
+                    Salir
+                </button>
+            </div>
+        </header>
+
+        <!-- Estado de la pareja -->
+        <div class="w-full flex justify-center">
+            <p id="status-text" class="bg-white/75 px-4 py-1.5 rounded-full text-indigo-800 font-semibold text-sm sm:text-base shadow-sm border border-white">
+                ¡Conectando con tu pareja...!
+            </p>
+        </div>
+
+        <!-- Escenario SVG con burbujas de diálogo y etiquetas encima -->
+        <div class="glass-card w-full rounded-3xl overflow-hidden p-2 sm:p-4 relative">
+            
+            <!-- Capa de etiquetas y burbujas sobre el SVG -->
+            <div class="absolute inset-x-0 top-3 sm:top-5 flex justify-around px-4 sm:px-10 pointer-events-none z-10">
+                <!-- Columna Gatito -->
+                <div class="flex flex-col items-center w-1/2">
+                    <div id="bubble-cat" class="hidden speech-bubble mb-1.5 bg-white border-2 border-orange-300 text-orange-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-2xl relative text-center max-w-[160px]">
+                        <span id="bubble-cat-text"></span>
+                        <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r-2 border-b-2 border-orange-300 rotate-45"></div>
+                    </div>
+                    <span id="label-cat" class="bg-orange-100/95 text-orange-800 border border-orange-300 text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full shadow-sm">
+                        🐱 Gatito
+                    </span>
+                </div>
+
+                <!-- Columna Osito -->
+                <div class="flex flex-col items-center w-1/2">
+                    <div id="bubble-bear" class="hidden speech-bubble mb-1.5 bg-white border-2 border-purple-300 text-purple-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-2xl relative text-center max-w-[160px]">
+                        <span id="bubble-bear-text"></span>
+                        <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r-2 border-b-2 border-purple-300 rotate-45"></div>
+                    </div>
+                    <span id="label-bear" class="bg-purple-100/95 text-purple-800 border border-purple-300 text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full shadow-sm">
+                        🐻 Osito
+                    </span>
+                </div>
+            </div>
+
+            <svg id="scene" viewBox="0 0 600 340" class="w-full h-auto rounded-2xl bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-50">
+                <!-- Sol -->
+                <circle cx="510" cy="65" r="32" fill="#fde047" opacity="0.9"/>
+                <circle cx="510" cy="65" r="42" fill="#fef08a" opacity="0.4"/>
+
+                <!-- Nubes -->
+                <g class="cloud" fill="#ffffff" opacity="0.85">
+                    <circle cx="95" cy="70" r="22"/><circle cx="120" cy="62" r="28"/><circle cx="148" cy="70" r="20"/>
+                </g>
+                <g class="cloud-slow" fill="#ffffff" opacity="0.8">
+                    <circle cx="350" cy="90" r="18"/><circle cx="372" cy="82" r="24"/><circle cx="395" cy="90" r="16"/>
+                </g>
+
+                <!-- Colinas y suelo -->
+                <ellipse cx="140" cy="315" rx="220" ry="70" fill="#a7f3d0"/>
+                <ellipse cx="470" cy="325" rx="240" ry="75" fill="#86efac"/>
+                <rect x="0" y="290" width="600" height="60" fill="#6ee7b7" opacity="0.6"/>
+
+                <!-- Florecitas -->
+                <g>
+                    <circle cx="75" cy="295" r="5" fill="#f9a8d4"/><circle cx="75" cy="295" r="2" fill="#fef08a"/>
+                    <circle cx="520" cy="300" r="6" fill="#fbcfe8"/><circle cx="520" cy="300" r="2.5" fill="#fef08a"/>
+                    <circle cx="485" cy="292" r="4" fill="#fde68a"/><circle cx="485" cy="292" r="1.8" fill="#ffffff"/>
+                    <circle cx="115" cy="305" r="4.5" fill="#c4b5fd"/><circle cx="115" cy="305" r="2" fill="#fef08a"/>
+                </g>
+
+                <!-- Sombras -->
+                <ellipse id="shadow1" cx="215" cy="285" rx="45" ry="10" fill="#065f46" opacity="0.15" style="transform-origin: 215px 285px;"/>
+                <ellipse id="shadow2" cx="385" cy="285" rx="45" ry="10" fill="#065f46" opacity="0.15" style="transform-origin: 385px 285px;"/>
+
+                <!-- ==================== GATITO (Izquierda) ==================== -->
+                <g id="char1" class="char">
+                    <rect x="175" y="198" width="80" height="82" rx="35" fill="#fed7aa" stroke="#475569" stroke-width="4"/>
+                    <ellipse cx="215" cy="245" rx="22" ry="20" fill="#ffedd5"/>
+                    <ellipse cx="195" cy="280" rx="14" ry="9" fill="#fed7aa" stroke="#475569" stroke-width="4"/>
+                    <ellipse cx="235" cy="280" rx="14" ry="9" fill="#fed7aa" stroke="#475569" stroke-width="4"/>
+                    <rect id="c1-arm-left" class="arm" x="157" y="210" width="24" height="44" rx="12" fill="#fed7aa" stroke="#475569" stroke-width="4"/>
+
+                    <g id="c1-head" class="head">
+                        <path d="M174 140 L165 108 L196 125 Z" fill="#fed7aa" stroke="#475569" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M176 135 L171 117 L188 127 Z" fill="#fda4af"/>
+                        <path d="M256 140 L265 108 L234 125 Z" fill="#fed7aa" stroke="#475569" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M254 135 L259 117 L242 127 Z" fill="#fda4af"/>
+                        <ellipse cx="215" cy="168" rx="52" ry="44" fill="#ffedd5" stroke="#475569" stroke-width="4"/>
+                        <ellipse class="blush blush-c1" cx="182" cy="180" rx="10" ry="6" fill="#fda4af" opacity="0.45"/>
+                        <ellipse class="blush blush-c1" cx="248" cy="180" rx="10" ry="6" fill="#fda4af" opacity="0.45"/>
+                        <g id="c1-eyes" class="eyes-group"></g>
+                        <g id="c1-mouth" class="mouth"></g>
+                    </g>
+
+                    <rect id="c1-arm-right" class="arm" x="249" y="210" width="24" height="44" rx="12" fill="#fed7aa" stroke="#475569" stroke-width="4"/>
+                </g>
+
+                <!-- ==================== OSITO (Derecha) ==================== -->
+                <g id="char2" class="char">
+                    <rect x="345" y="198" width="80" height="82" rx="35" fill="#ddd6fe" stroke="#475569" stroke-width="4"/>
+                    <ellipse cx="385" cy="245" rx="22" ry="20" fill="#ede9fe"/>
+                    <ellipse cx="365" cy="280" rx="14" ry="9" fill="#ddd6fe" stroke="#475569" stroke-width="4"/>
+                    <ellipse cx="405" cy="280" rx="14" ry="9" fill="#ddd6fe" stroke="#475569" stroke-width="4"/>
+                    <rect id="c2-arm-right" class="arm" x="419" y="210" width="24" height="44" rx="12" fill="#ddd6fe" stroke="#475569" stroke-width="4"/>
+
+                    <g id="c2-head" class="head">
+                        <circle cx="348" cy="126" r="15" fill="#ddd6fe" stroke="#475569" stroke-width="4"/>
+                        <circle cx="348" cy="126" r="7" fill="#c4b5fd"/>
+                        <circle cx="422" cy="126" r="15" fill="#ddd6fe" stroke="#475569" stroke-width="4"/>
+                        <circle cx="422" cy="126" r="7" fill="#c4b5fd"/>
+                        <ellipse cx="385" cy="168" rx="52" ry="44" fill="#ede9fe" stroke="#475569" stroke-width="4"/>
+                        <ellipse class="blush blush-c2" cx="352" cy="180" rx="10" ry="6" fill="#fda4af" opacity="0.45"/>
+                        <ellipse class="blush blush-c2" cx="418" cy="180" rx="10" ry="6" fill="#fda4af" opacity="0.45"/>
+                        <g id="c2-eyes" class="eyes-group"></g>
+                        <g id="c2-mouth" class="mouth"></g>
+                    </g>
+
+                    <rect id="c2-arm-left" class="arm" x="327" y="210" width="24" height="44" rx="12" fill="#ddd6fe" stroke="#475569" stroke-width="4"/>
+                </g>
+
+                <!-- Efectos especiales -->
+                <g id="kiss-heart" class="effects-group" opacity="0">
+                    <path d="M300 120 C300 112 288 106 288 117 C288 126 300 135 300 135 C300 135 312 126 312 117 C312 106 300 112 300 120 Z" fill="#fb7185" stroke="#ffffff" stroke-width="2"/>
+                </g>
+                <g id="hug-hearts" class="effects-group" opacity="0">
+                    <path d="M298 98 C298 92 290 88 290 96 C290 102 298 109 298 109 C298 109 306 102 306 96 C306 88 298 92 298 98 Z" fill="#f43f5e"/>
+                    <path d="M265 115 C265 111 259 108 259 113 C259 118 265 122 265 122 C265 122 271 118 271 113 C271 108 265 111 265 115 Z" fill="#fda4af"/>
+                    <path d="M332 112 C332 108 326 105 326 110 C326 115 332 119 332 119 C332 119 338 115 338 110 C338 105 332 108 332 112 Z" fill="#fda4af"/>
+                </g>
+                <g id="hold-sparkle" class="effects-group" opacity="0">
+                    <path d="M300 205 L304 215 L314 219 L304 223 L300 233 L296 223 L286 219 L296 215 Z" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+                </g>
+                <g id="blush-lines-c1" class="effects-group" opacity="0" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="155" y1="128" x2="148" y2="118"/><line x1="163" y1="120" x2="159" y2="108"/>
+                </g>
+                <g id="blush-lines-c2" class="effects-group" opacity="0" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="445" y1="128" x2="452" y2="118"/><line x1="437" y1="120" x2="441" y2="108"/>
+                </g>
+                <g id="heart-c1" class="effects-group" opacity="0">
+                    <path d="M215 100 C215 94 205 89 205 98 C205 105 215 112 215 112 C215 112 225 105 225 98 C225 89 215 94 215 100 Z" fill="#fb7185" stroke="#fff" stroke-width="2"/>
+                </g>
+                <g id="heart-c2" class="effects-group" opacity="0">
+                    <path d="M385 100 C385 94 375 89 375 98 C375 105 385 112 385 112 C385 112 395 105 395 98 C395 89 385 94 385 100 Z" fill="#a855f7" stroke="#fff" stroke-width="2"/>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Paneles de Control -->
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-3">
+            
+            <!-- Acciones en Pareja -->
+            <div class="glass-card rounded-2xl p-3.5">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-pink-600 mb-2.5 flex items-center gap-1.5">
+                    <span>💑</span> Acciones en Pareja
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="sendCoupleAction('kiss')" class="action-btn bg-pink-500 hover:bg-pink-600 text-white font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">💋 Besarse</button>
+                    <button onclick="sendCoupleAction('hug')" class="action-btn bg-rose-400 hover:bg-rose-500 text-white font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">🤗 Abrazarse</button>
+                    <button onclick="sendCoupleAction('hold')" class="action-btn bg-amber-400 hover:bg-amber-500 text-amber-950 font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">🤝 Manos</button>
+                    <button onclick="sendCoupleAction('jump')" class="action-btn bg-sky-400 hover:bg-sky-500 text-sky-950 font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">🦘 Saltar</button>
+                    <button onclick="sendCoupleAction('normal')" class="action-btn bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold py-2 px-3.5 rounded-full text-sm">🔄 Normal</button>
+                </div>
+            </div>
+
+            <!-- Acciones Individuales (Tu personaje) -->
+            <div class="glass-card rounded-2xl p-3.5">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2.5 flex items-center gap-1.5">
+                    <span>🌟</span> Tu Personaje (<span id="my-role-name">Gatito</span>)
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="sendMyAction('blush')" class="action-btn bg-red-300 hover:bg-red-400 text-red-950 font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">😳 Sonrojarse</button>
+                    <button onclick="sendMyAction('laugh')" class="action-btn bg-emerald-400 hover:bg-emerald-500 text-emerald-950 font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">😂 Reírse</button>
+                    <button onclick="sendMyAction('wave')" class="action-btn bg-violet-400 hover:bg-violet-500 text-white font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">👋 Saludar</button>
+                    <button onclick="sendMyAction('love')" class="action-btn bg-pink-400 hover:bg-pink-500 text-white font-semibold py-2 px-3.5 rounded-full text-sm shadow-sm">❤️ Enviar amor</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra rápida de "Pedir..." -->
+        <div class="w-full glass-card rounded-2xl p-3.5 mb-4">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-2.5 flex items-center gap-1.5">
+                <span>💭</span> Pedirle algo a tu pareja
+            </h2>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="sendRequest('Quiero un abrazo 🤗')" class="action-btn bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold py-1.5 px-3.5 rounded-full text-sm">🤗 Quiero un abrazo</button>
+                <button onclick="sendRequest('Dame un besito 💋')" class="action-btn bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 font-semibold py-1.5 px-3.5 rounded-full text-sm">💋 Dame un besito</button>
+                <button onclick="sendRequest('¿Nos agarramos de la mano? 🤝')" class="action-btn bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold py-1.5 px-3.5 rounded-full text-sm">🤝 ¿Nos agarramos de la mano?</button>
+                <button onclick="sendRequest('¡Te extraño mucho! 🥺')" class="action-btn bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 font-semibold py-1.5 px-3.5 rounded-full text-sm">🥺 ¡Te extraño!</button>
+                <button onclick="sendRequest('Te amo 💕')" class="action-btn bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-semibold py-1.5 px-3.5 rounded-full text-sm">💕 Te amo</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Firebase + Lógica en Tiempo Real -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración segura de Firebase desde el entorno
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Estado local
+        let currentUser = null;
+        let selectedRole = 'cat'; // 'cat' o 'bear'
+        let currentRoomCode = null;
+        let unsubscribeRoom = null;
+        let lastBubbleTimestamp = 0;
+
+        // Expresiones SVG
+        const expressions = {
+            normal: {
+                eyes1: '<circle cx="195" cy="166" r="6.5" fill="#334155"/><circle cx="193" cy="163" r="2.2" fill="#ffffff"/><circle cx="235" cy="166" r="6.5" fill="#334155"/><circle cx="233" cy="163" r="2.2" fill="#ffffff"/>',
+                eyes2: '<circle cx="365" cy="166" r="6.5" fill="#334155"/><circle cx="363" cy="163" r="2.2" fill="#ffffff"/><circle cx="405" cy="166" r="6.5" fill="#334155"/><circle cx="403" cy="163" r="2.2" fill="#ffffff"/>',
+                mouth1: '<path d="M207 177 Q215 184 223 177" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>',
+                mouth2: '<path d="M377 177 Q385 184 393 177" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>'
+            },
+            closedHappy: {
+                eyes1: '<path d="M187 167 Q195 158 203 167" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/><path d="M227 167 Q235 158 243 167" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>',
+                eyes2: '<path d="M357 167 Q365 158 373 167" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/><path d="M397 167 Q405 158 413 167" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>'
+            },
+            kissMouth: {
+                mouth1: '<path d="M212 174 Q220 177 212 180 Q220 183 212 186" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>',
+                mouth2: '<path d="M388 174 Q380 177 388 180 Q380 183 388 186" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>'
+            },
+            laughMouth: {
+                mouth1: '<path d="M202 175 Q215 196 228 175 Z" fill="#fb7185" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>',
+                mouth2: '<path d="M372 175 Q385 196 398 175 Z" fill="#fb7185" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>'
+            },
+            shyMouth: {
+                mouth1: '<path d="M208 180 Q211 177 215 180 Q219 183 222 180" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>',
+                mouth2: '<path d="M378 180 Q381 177 385 180 Q389 183 392 180" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>'
+            }
+        };
+
+        const coupleMessages = {
+            normal: '¡Listos para jugar juntos! 💕',
+            kiss: '¡Muak! Qué tiernos dándose un besito 💋',
+            hug: '¡Un abrazo fuerte lleno de cariño! 🤗',
+            hold: '¡Siempre juntos agarrados de la mano! 🤝',
+            jump: '¡Yuju! Saltando de pura alegría 🦘'
+        };
+
+        // Autenticación obligatoria antes de cualquier operación Firestore
+        async function ensureAuth() {
+            if (currentUser) return currentUser;
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+            } catch (err) {
+                console.error("Error de autenticación:", err);
+                showToast("No se pudo conectar", "⚠️");
+            }
+            return currentUser;
+        }
+
+        // Inicializar auth y revisar si hay código de sala en la URL
+        ensureAuth().then(() => {
+            const params = new URLSearchParams(window.location.search);
+            const urlRoom = params.get('sala');
+            if (urlRoom) {
+                document.getElementById('room-code-input').value = urlRoom.toUpperCase();
+                showToast(`Sala ${urlRoom.toUpperCase()} lista, elige tu personaje`, "✨");
+            }
+        });
+
+        // Función de Toast suave
+        let toastTimer = null;
+        window.showToast = (msg, icon = "💌") => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        };
+
+        // Selector de personaje en pantalla de bienvenida
+        window.selectRole = (role) => {
+            selectedRole = role;
+            const catBtn = document.getElementById('pick-cat');
+            const bearBtn = document.getElementById('pick-bear');
+            if (role === 'cat') {
+                catBtn.className = "role-card p-3 rounded-2xl border-3 border-pink-400 bg-orange-50 flex flex-col items-center gap-1 transition-all ring-4 ring-pink-300/60";
+                bearBtn.className = "role-card p-3 rounded-2xl border-2 border-slate-200 bg-white/70 flex flex-col items-center gap-1 transition-all hover:bg-purple-50";
+            } else {
+                bearBtn.className = "role-card p-3 rounded-2xl border-3 border-purple-400 bg-purple-50 flex flex-col items-center gap-1 transition-all ring-4 ring-purple-300/60";
+                catBtn.className = "role-card p-3 rounded-2xl border-2 border-slate-200 bg-white/70 flex flex-col items-center gap-1 transition-all hover:bg-orange-50";
+            }
+        };
+
+        function generateCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
+        }
+
+        function getRoomDocRef(code) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'couple_rooms', code);
+        }
+
+        // Crear nueva sala
+        window.createRoom = async () => {
+            const user = await ensureAuth();
+            if (!user) return;
+            const code = generateCode();
+            const nickname = document.getElementById('nickname-input').value.trim() || (selectedRole === 'cat' ? 'Gatito' : 'Osito');
+
+            const initialData = {
+                code,
+                coupleAction: 'normal',
+                catAction: 'normal',
+                bearAction: 'normal',
+                catName: selectedRole === 'cat' ? nickname : 'Gatito',
+                bearName: selectedRole === 'bear' ? nickname : 'Osito',
+                catUserId: selectedRole === 'cat' ? user.uid : null,
+                bearUserId: selectedRole === 'bear' ? user.uid : null,
+                bubbleRole: null,
+                bubbleText: '',
+                bubbleTime: 0,
+                updatedAt: Date.now()
+            };
+
+            try {
+                await setDoc(getRoomDocRef(code), initialData);
+                enterRoom(code);
+                showToast(`¡Sala ${code} creada! Compártela con tu pareja`, "🎉");
+            } catch (err) {
+                console.error(err);
+                showToast("Error al crear la sala", "⚠️");
+            }
+        };
+
+        // Unirse a sala existente
+        window.joinRoom = async () => {
+            const user = await ensureAuth();
+            if (!user) return;
+            const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+            if (code.length < 4) {
+                showToast("Escribe un código de sala válido", "👀");
+                return;
+            }
+
+            try {
+                const ref = getRoomDocRef(code);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) {
+                    showToast("No encontramos esa sala 😢", "🔍");
+                    return;
+                }
+
+                const nickname = document.getElementById('nickname-input').value.trim() || (selectedRole === 'cat' ? 'Gatito' : 'Osito');
+                const updates = {};
+                if (selectedRole === 'cat') {
+                    updates.catName = nickname;
+                    updates.catUserId = user.uid;
+                } else {
+                    updates.bearName = nickname;
+                    updates.bearUserId = user.uid;
+                }
+                await updateDoc(ref, updates);
+                enterRoom(code);
+                showToast(`¡Te uniste a la sala ${code}!`, "💕");
+            } catch (err) {
+                console.error(err);
+                showToast("Error al unirse a la sala", "⚠️");
+            }
+        };
+
+        // Entrar y escuchar cambios en tiempo real
+        function enterRoom(code) {
+            currentRoomCode = code;
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('room-code-display').textContent = code;
+            document.getElementById('my-role-name').textContent = selectedRole === 'cat' ? 'Gatito 🐱' : 'Osito 🐻';
+
+            if (unsubscribeRoom) unsubscribeRoom();
+            unsubscribeRoom = onSnapshot(getRoomDocRef(code), (snap) => {
+                if (!snap.exists()) return;
+                renderRoomState(snap.data());
+            }, (err) => {
+                console.error("Error en tiempo real:", err);
+                showToast("Conexión interrumpida", "⚠️");
+            });
+        }
+
+        // Salir de la sala
+        window.leaveRoom = () => {
+            if (unsubscribeRoom) unsubscribeRoom();
+            unsubscribeRoom = null;
+            currentRoomCode = null;
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+        };
+
+        // Copiar enlace o código (compatible con iframes usando execCommand)
+        window.copyRoomLink = () => {
+            const url = `${window.location.origin}${window.location.pathname}?sala=${currentRoomCode}`;
+            const textToCopy = `¡Entra a nuestra sala Kawaii! 💕 Código: ${currentRoomCode}\n${url}`;
+            const temp = document.createElement('textarea');
+            temp.value = textToCopy;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`¡Código ${currentRoomCode} y enlace copiados!`, "📋");
+            } catch (e) {
+                showToast(`Código: ${currentRoomCode}`, "📋");
+            }
+            document.body.removeChild(temp);
+        };
+
+        // Enviar acción en pareja
+        window.sendCoupleAction = async (action) => {
+            if (!currentRoomCode || !currentUser) return;
+            await updateDoc(getRoomDocRef(currentRoomCode), {
+                coupleAction: action,
+                catAction: 'normal',
+                bearAction: 'normal',
+                updatedAt: Date.now()
+            });
+        };
+
+        // Enviar acción individual
+        window.sendMyAction = async (action) => {
+            if (!currentRoomCode || !currentUser) return;
+            const field = selectedRole === 'cat' ? 'catAction' : 'bearAction';
+            await updateDoc(getRoomDocRef(currentRoomCode), {
+                coupleAction: 'normal',
+                [field]: action,
+                updatedAt: Date.now()
+            });
+        };
+
+        // Enviar pedido con burbuja de diálogo
+        window.sendRequest = async (text) => {
+            if (!currentRoomCode || !currentUser) return;
+            await updateDoc(getRoomDocRef(currentRoomCode), {
+                bubbleRole: selectedRole,
+                bubbleText: text,
+                bubbleTime: Date.now(),
+                updatedAt: Date.now()
+            });
+        };
+
+        // Renderizar el estado sincronizado en el SVG
+        function renderRoomState(data) {
+            const scene = document.getElementById('scene');
+            const c1Eyes = document.getElementById('c1-eyes');
+            const c2Eyes = document.getElementById('c2-eyes');
+            const c1Mouth = document.getElementById('c1-mouth');
+            const c2Mouth = document.getElementById('c2-mouth');
+
+            // Etiquetas con "Tú" / "Tu pareja" + apodo
+            const catLabel = selectedRole === 'cat' ? `🐱 Tú (${data.catName})` : `🐱 ${data.catName || 'Tu pareja'}`;
+            const bearLabel = selectedRole === 'bear' ? `🐻 Tú (${data.bearName})` : `🐻 ${data.bearName || 'Tu pareja'}`;
+            document.getElementById('label-cat').textContent = catLabel;
+            document.getElementById('label-bear').textContent = bearLabel;
+
+            // Limpiar clases
+            scene.classList.remove(
+                'state-kiss', 'state-hug', 'state-hold', 'state-jump',
+                'c1-blush', 'c1-laugh', 'c1-wave', 'c1-love',
+                'c2-blush', 'c2-laugh', 'c2-wave', 'c2-love'
+            );
+
+            // Reset de caras por defecto
+            c1Eyes.innerHTML = expressions.normal.eyes1;
+            c2Eyes.innerHTML = expressions.normal.eyes2;
+            c1Mouth.innerHTML = expressions.normal.mouth1;
+            c2Mouth.innerHTML = expressions.normal.mouth2;
+
+            // Aplicar acción de pareja
+            const ca = data.coupleAction || 'normal';
+            document.getElementById('status-text').textContent = coupleMessages[ca] || coupleMessages.normal;
+
+            if (ca !== 'normal') {
+                scene.classList.add('state-' + ca);
+                if (ca === 'kiss') {
+                    c1Eyes.innerHTML = expressions.closedHappy.eyes1;
+                    c2Eyes.innerHTML = expressions.closedHappy.eyes2;
+                    c1Mouth.innerHTML = expressions.kissMouth.mouth1;
+                    c2Mouth.innerHTML = expressions.kissMouth.mouth2;
+                } else if (ca === 'hug' || ca === 'jump') {
+                    c1Eyes.innerHTML = expressions.closedHappy.eyes1;
+                    c2Eyes.innerHTML = expressions.closedHappy.eyes2;
+                }
+            } else {
+                // Aplicar acciones individuales
+                if (data.catAction && data.catAction !== 'normal') {
+                    scene.classList.add('c1-' + data.catAction);
+                    if (data.catAction === 'laugh') {
+                        c1Eyes.innerHTML = expressions.closedHappy.eyes1;
+                        c1Mouth.innerHTML = expressions.laughMouth.mouth1;
+                    } else if (data.catAction === 'blush') {
+                        c1Mouth.innerHTML = expressions.shyMouth.mouth1;
+                    }
+                }
+                if (data.bearAction && data.bearAction !== 'normal') {
+                    scene.classList.add('c2-' + data.bearAction);
+                    if (data.bearAction === 'laugh') {
+                        c2Eyes.innerHTML = expressions.closedHappy.eyes2;
+                        c2Mouth.innerHTML = expressions.laughMouth.mouth2;
+                    } else if (data.bearAction === 'blush') {
+                        c2Mouth.innerHTML = expressions.shyMouth.mouth2;
+                    }
+                }
+            }
+
+            // Burbuja de diálogo si es reciente (últimos 8 segundos)
+            const bubbleCat = document.getElementById('bubble-cat');
+            const bubbleBear = document.getElementById('bubble-bear');
+            bubbleCat.classList.add('hidden');
+            bubbleBear.classList.add('hidden');
+
+            const isRecent = data.bubbleTime && (Date.now() - data.bubbleTime < 10000);
+            if (data.bubbleRole && data.bubbleText && isRecent) {
+                if (data.bubbleRole === 'cat') {
+                    document.getElementById('bubble-cat-text').textContent = data.bubbleText;
+                    bubbleCat.classList.remove('hidden');
+                } else {
+                    document.getElementById('bubble-bear-text').textContent = data.bubbleText;
+                    bubbleBear.classList.remove('hidden');
+                }
+
+                // Notificación suave si lo pidió tu pareja
+                if (data.bubbleTime > lastBubbleTimestamp) {
+                    lastBubbleTimestamp = data.bubbleTime;
+                    if (data.bubbleRole !== selectedRole) {
+                        const sender = data.bubbleRole === 'cat' ? data.catName : data.bearName;
+                        showToast(`${sender} dice: "${data.bubbleText}"`, "💌");
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
